@@ -46,4 +46,30 @@ public class PreparadorCSV {
         campos.add(actual.toString());
         return campos;
     }
+
+    public static String crearLineaCSV(Comida comida, Dia dia){
+        if(dia == null){
+            throw new IllegalArgumentException("No se permiten dias nulos");
+        }
+        if(comida == null){
+            throw new IllegalArgumentException("No se permiten comidas nulos");
+        }
+        String fechaTexto = dia.getFecha().toString();
+        String linea = fechaTexto+SEPARADOR
+        +escaparNombre(comida.getNombre())+SEPARADOR
+        +Integer.toString(comida.getCalorias())+SEPARADOR
+        +Float.toString(comida.getProteinas())+SEPARADOR
+        +Float.toString(comida.getGrasas())+SEPARADOR
+        +Float.toString(comida.getCarbohidratos());
+
+        return linea;
+        
+    }
+
+    public static String crearEncabezadoCSV(){
+        String encabezado = "Fecha"+PreparadorCSV.SEPARADOR+"Nombre"+PreparadorCSV.SEPARADOR+"Calorias"+PreparadorCSV.SEPARADOR+"Proteinas"+PreparadorCSV.SEPARADOR+"Grasas"+PreparadorCSV.SEPARADOR+"Carbohidratos";
+        return encabezado;
+    }
+
+    
 }
