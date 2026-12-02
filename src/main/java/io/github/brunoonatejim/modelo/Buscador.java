@@ -21,7 +21,7 @@ public class Buscador {
         }
     }
 
-    private float devolverValorCriterio(Comida comida, CriterioBusqueda criterio){
+    private static float devolverValorCriterio(Comida comida, CriterioBusqueda criterio){
         if(criterio == null){
             throw new IllegalArgumentException("El criterio no puede ser null");
         }
@@ -43,7 +43,7 @@ public class Buscador {
         }
     }
 
-    public List<Comida> buscarPorValor(List<Comida> colComidas, float valor, CriterioBusqueda criterio){
+    public static List<Comida> buscarPorValor(List<Comida> colComidas, float valor, CriterioBusqueda criterio){
         if(valor < 0){
             throw new IllegalArgumentException("El valor no puede ser negativo");
         }
@@ -75,7 +75,7 @@ public class Buscador {
         return sinAcentos.replace(MARCADOR_ENIE, "ñ").toLowerCase();
     }
 
-    public List<Comida> buscarPorNombre(List<Comida> colComidas, String nombre){
+    public static List<Comida> buscarPorNombre(List<Comida> colComidas, String nombre){
         if(nombre == null || nombre.isBlank()){
             throw new IllegalArgumentException("No se pueden poner nombres vacios");
         }
@@ -96,7 +96,7 @@ public class Buscador {
         ASCENDENTE, DESCENDENTE
     }
 
-    public List<Comida> ordenarPorCriterio(List<Comida> colComidas, AscendenteDescendente tipo, CriterioBusqueda criterio){
+    public static List<Comida> ordenarPorCriterio(List<Comida> colComidas, AscendenteDescendente tipo, CriterioBusqueda criterio){
         if(colComidas == null){
             throw new IllegalArgumentException("No se permiten listas nulas");
         }
