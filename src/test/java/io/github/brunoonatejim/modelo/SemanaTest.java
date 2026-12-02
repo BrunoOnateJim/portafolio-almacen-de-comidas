@@ -82,4 +82,101 @@ public class SemanaTest {
         assertThrows(IllegalArgumentException.class, () -> semana.agregarDia(dia));
     }
 
+    @Test 
+    void crearSemanaConFechaInicialEnDiaDiferenteALunes(){
+        LocalDate fechaMartes = LocalDate.of(2026,12,1);
+        assertThrows(IllegalArgumentException.class, () -> new Semana(fechaMartes));
+    }
+
+    @Test 
+    void calcularCaloriasFinaelesDeNoviembre(){
+        Comida comida1 = new Comida("Carne molida", 500, 50.4f, 20.3f, 15.9f);
+        Comida comida2 = new Comida("Carne molida", 300, 50.4f, 20.3f, 15.9f);
+        LocalDate fechaMartes = LocalDate.of(2026,12,1);
+        LocalDate fechaInicio = LocalDate.of(2026,11,30);
+        Dia dia1 = new Dia(fechaInicio);
+        dia1.agregarComida(comida1);
+        Dia dia2 = new Dia(fechaMartes);
+        dia2.agregarComida(comida2);
+        Semana semana = new Semana(fechaInicio);
+        semana.agregarDia(dia1);
+        semana.agregarDia(dia2);
+        assertEquals(500, semana.calcularCaloriasMes(11));
+    }
+
+    @Test 
+    void calcularCaloriasIniciosDeDiciembre(){
+        Comida comida1 = new Comida("Carne molida", 500, 50.4f, 20.3f, 15.9f);
+        Comida comida2 = new Comida("Carne molida", 300, 50.4f, 20.3f, 15.9f);
+        LocalDate fechaMartes = LocalDate.of(2026,12,1);
+        LocalDate fechaInicio = LocalDate.of(2026,11,30);
+        Dia dia1 = new Dia(fechaInicio);
+        dia1.agregarComida(comida1);
+        Dia dia2 = new Dia(fechaMartes);
+        dia2.agregarComida(comida2);
+        Semana semana = new Semana(fechaInicio);
+        semana.agregarDia(dia1);
+        semana.agregarDia(dia2);
+        assertEquals(300, semana.calcularCaloriasMes(12));
+    }
+
+    @Test 
+    void calcularCaloriasDelMesCero(){
+        LocalDate fechaInicio = LocalDate.of(2026,11,30);
+        Semana semana = new Semana(fechaInicio);
+        assertThrows(IllegalArgumentException.class, () -> semana.calcularCaloriasMes(0));
+    }
+
+    @Test 
+    void calcularCaloriasDelMesTrece(){
+        LocalDate fechaInicio = LocalDate.of(2026,11,30);
+        Semana semana = new Semana(fechaInicio);
+        assertThrows(IllegalArgumentException.class, () -> semana.calcularCaloriasMes(13));
+    }
+
+    @Test
+    void calcularCaloriasTotalesMesAnteriorFueraDelIntervalo(){
+        LocalDate fechaInicio = LocalDate.of(2026,11,30);
+        Semana semana = new Semana(fechaInicio);
+        assertThrows(IllegalArgumentException.class, () -> semana.calcularCaloriasMes(10));
+    }
+
+    @Test
+    void calcularCaloriasTotalesMesDespuesFueraDelIntervalo(){
+        LocalDate fechaInicio = LocalDate.of(2026,11,30);
+        Semana semana = new Semana(fechaInicio);
+        assertThrows(IllegalArgumentException.class, () -> semana.calcularCaloriasMes(1));
+    }
+
+    @Test 
+    void calcularCaloriasFinalesDeDiciembre(){
+        Comida comida1 = new Comida("Carne molida", 500, 50.4f, 20.3f, 15.9f);
+        Comida comida2 = new Comida("Carne molida", 300, 50.4f, 20.3f, 15.9f);
+        LocalDate fechaViernes = LocalDate.of(2027,1,1);
+        LocalDate fechaInicio = LocalDate.of(2026,12,28);
+        Dia dia1 = new Dia(fechaInicio);
+        dia1.agregarComida(comida1);
+        Dia dia2 = new Dia(fechaViernes);
+        dia2.agregarComida(comida2);
+        Semana semana = new Semana(fechaInicio);
+        semana.agregarDia(dia1);
+        semana.agregarDia(dia2);
+        assertEquals(500, semana.calcularCaloriasMes(12));
+    }
+
+    @Test 
+    void calcularCaloriasIniciosDeEnero(){
+        Comida comida1 = new Comida("Carne molida", 500, 50.4f, 20.3f, 15.9f);
+        Comida comida2 = new Comida("Carne molida", 300, 50.4f, 20.3f, 15.9f);
+        LocalDate fechaViernes = LocalDate.of(2027,1,1);
+        LocalDate fechaInicio = LocalDate.of(2026,12,28);
+        Dia dia1 = new Dia(fechaInicio);
+        dia1.agregarComida(comida1);
+        Dia dia2 = new Dia(fechaViernes);
+        dia2.agregarComida(comida2);
+        Semana semana = new Semana(fechaInicio);
+        semana.agregarDia(dia1);
+        semana.agregarDia(dia2);
+        assertEquals(300, semana.calcularCaloriasMes(1));
+    }
 }
