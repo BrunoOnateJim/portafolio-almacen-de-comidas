@@ -1,0 +1,145 @@
+package io.github.brunoonatejim.modelo;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+
+public class ColeccionMesesTest {
+    @Test 
+    void agregarMesNull(){
+        assertThrows(IllegalArgumentException.class, () -> new ColeccionMeses().agregarMes(null));
+    }
+
+    @Test 
+    void agregarMesRepetido(){
+        LocalDate feInMes = LocalDate.of(2026,12,1);
+        Mes mes = new Mes(feInMes);
+        Mes mesRep = new Mes(feInMes);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarMes(mes);
+        assertThrows(IllegalArgumentException.class, () -> colMeses.agregarMes(mesRep));
+    }
+
+    @Test
+    void agregarMesCorrectamente()throws MesInexistenteException{
+        LocalDate feInMes = LocalDate.of(2026, 12, 1);
+        Mes mes = new Mes(feInMes);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarMes(mes);
+        assertEquals(mes, colMeses.buscarMes(YearMonth.from(feInMes)));
+    }
+
+    @Test 
+    void buscarMesClavenull(){
+        assertThrows(IllegalArgumentException.class, () -> new ColeccionMeses().buscarMes(null));
+    }
+
+    @Test 
+    void buscarMesInexistente(){
+        LocalDate feInMes = LocalDate.of(2026,12,1);
+        LocalDate feMesBus = LocalDate.of(2026,11,1);
+        Mes mes = new Mes(feInMes);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarMes(mes);
+        assertThrows(MesInexistenteException.class, () -> colMeses.buscarMes(YearMonth.from(feMesBus)));
+    }
+
+    @Test 
+    void buscarMesExistente()throws MesInexistenteException{
+        LocalDate feInMesDic = LocalDate.of(2026,12,1);
+        LocalDate feInMesNov = LocalDate.of(2026,11,1);
+        Mes mesDic = new Mes(feInMesDic);
+        Mes mesNov = new Mes(feInMesNov);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarMes(mesDic);
+        colMeses.agregarMes(mesNov);
+        Mes mes = colMeses.buscarMes(YearMonth.from(feInMesNov));
+        assertEquals(mesNov, mes);
+    }
+
+    @Test
+    void obtenerColDiasConSemanaCompartidaNoDuplicaDias(){
+        LocalDate feInNov = LocalDate.of(2026,11,1);
+        LocalDate feInDic = LocalDate.of(2026,12,1);
+        LocalDate feInSemComp = LocalDate.of(2026,11,30);
+        LocalDate feInSemNov = LocalDate.of(2026,11,23);
+        LocalDate feInSemDic = LocalDate.of(2026,12,28);
+        Semana semanaComp = new Semana(feInSemComp);
+        Dia diaSemCompNov = new Dia(LocalDate.of(2026, 11, 30));
+        Dia diaSemCompDic = new Dia(LocalDate.of(2026, 12,1));
+        semanaComp.agregarDia(diaSemCompNov);
+        semanaComp.agregarDia(diaSemCompDic);
+        Semana semanaNov = new Semana(feInSemNov);
+        Dia diaSemNov = new Dia(LocalDate.of(2026, 11, 23));
+        semanaNov.agregarDia(diaSemNov);
+        Semana semanaDic = new Semana(feInSemDic);
+        Dia diaSemDic = new Dia(LocalDate.of(2026, 12, 31));
+        semanaDic.agregarDia(diaSemDic);
+        Mes mesNov = new Mes(feInNov);
+        mesNov.agregarSemana(semanaNov);
+        mesNov.agregarSemana(semanaComp);
+        Mes mesDic = new Mes(feInDic);
+        mesDic.agregarSemana(semanaDic);
+        mesDic.agregarSemana(semanaComp);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarMes(mesNov);
+        colMeses.agregarMes(mesDic);
+        List<Dia> colDias = List.of(diaSemNov, diaSemCompNov, diaSemCompDic, diaSemDic);
+        assertEquals(colDias, colMeses.obtenerColDias());
+    }
+
+    @Test 
+    void obtenerColDiasVacia(){
+        ColeccionMeses colMeses = new ColeccionMeses();
+        List<Dia> colDias = List.of();
+        assertEquals(colDias, colMeses.obtenerColDias());
+    }
+
+    @Test 
+    void obtenerColComidasVacia(){
+        ColeccionMeses colMeses = new ColeccionMeses();
+        List<Comida> colComidas = List.of();
+        assertEquals(colComidas, colMeses.obtenerColComidas());
+    }
+
+    @Test 
+    void obtenerColComidasConSemanaCompartidaNoDuplicaComidas(){
+        LocalDate feInNov = LocalDate.of(2026,11,1);
+        LocalDate feInDic = LocalDate.of(2026,12,1);
+        LocalDate feInSemComp = LocalDate.of(2026,11,30);
+        LocalDate feInSemNov = LocalDate.of(2026,11,23);
+        LocalDate feInSemDic = LocalDate.of(2026,12,28);
+        Comida comidaSemCompNov = new Comida("Carne molida", 500, 50.4f, 20.3f, 15.9f);
+        Comida comidaSemCompDic = new Comida("Tacos", 300, 30.0f, 10.0f, 5.0f);
+        Comida comidaSemNov = new Comida("Ensalada", 200, 10.0f, 5.0f, 2.0f);
+        Comida comidaSemDic = new Comida("Pizza", 800, 60.0f, 30.0f, 20.0f);
+        Semana semanaComp = new Semana(feInSemComp);
+        Dia diaSemCompNov = new Dia(LocalDate.of(2026, 11, 30));
+        Dia diaSemCompDic = new Dia(LocalDate.of(2026, 12,1));
+        diaSemCompNov.agregarComida(comidaSemCompNov);
+        diaSemCompDic.agregarComida(comidaSemCompDic);
+        semanaComp.agregarDia(diaSemCompNov);
+        semanaComp.agregarDia(diaSemCompDic);
+        Semana semanaNov = new Semana(feInSemNov);
+        Dia diaSemNov = new Dia(LocalDate.of(2026, 11, 23));
+        diaSemNov.agregarComida(comidaSemNov);
+        semanaNov.agregarDia(diaSemNov);
+        Semana semanaDic = new Semana(feInSemDic);
+        Dia diaSemDic = new Dia(LocalDate.of(2026, 12, 31));
+        diaSemDic.agregarComida(comidaSemDic);
+        semanaDic.agregarDia(diaSemDic);
+        Mes mesNov = new Mes(feInNov);
+        mesNov.agregarSemana(semanaNov);
+        mesNov.agregarSemana(semanaComp);
+        Mes mesDic = new Mes(feInDic);
+        mesDic.agregarSemana(semanaDic);
+        mesDic.agregarSemana(semanaComp);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarMes(mesNov);
+        colMeses.agregarMes(mesDic);
+        List<Comida> colComidas = List.of(comidaSemNov, comidaSemCompNov, comidaSemCompDic, comidaSemDic);
+        assertEquals(colComidas, colMeses.obtenerColComidas());
+    }
+}
