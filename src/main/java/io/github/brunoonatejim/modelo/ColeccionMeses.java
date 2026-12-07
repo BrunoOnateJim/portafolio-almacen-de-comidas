@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.DayOfWeek;
+import java.time.temporal.TemporalAdjusters;
 
 public class ColeccionMeses {
     private final Map<YearMonth, Mes> colMeses;
@@ -66,5 +68,48 @@ public class ColeccionMeses {
             colDias.addAll(semana.obtenerDiasSemanales());
         }
         return colDias;
+    }
+
+    public void agregarDia(Dia dia){
+        if(dia == null){
+            throw new IllegalArgumentException("No se pueden agregar dias vacios");
+        }
+        LocalDate fechaInSem = dia.getFecha().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        Map<LocalDate, Semana> semUnicas = obtenerSemanasUnicas();
+        Semana semana;
+        if(!semUnicas.containsKey(fechaInSem)){
+            semana = new Semana(fechaInSem);
+        }else{
+            semana = semUnicas.get(fechaInSem);
+        }
+        semana.agregarDia(dia);
+        YearMonth yMDeLun = YearMonth.from(fechaInSem);
+        YearMonth yMDeDom = YearMonth.from(fechaInSem.plusDays(6));
+        Mes mes;
+        
+
+        if(!yMDeDom.equals(yMDeLun)){
+            Mes mesDos;
+            if(!colMeses.containsKey(yMDeDom)){
+                mesDos = new Mes(fechaInSem.plusDays(6).withDayOfMonth(1));
+                colMeses.put(yMDeDom, mesDos);
+            }else{
+                mesDos = colMeses.get(yMDeDom);
+            }
+            if(!mesDos.buscarSiSemanaExiste(fechaInSem)){
+                mesDos.agregarSemana(semana);
+            }  
+        }
+
+        if(!colMeses.containsKey(yMDeLun)){
+            mes = new Mes(fechaInSem.withDayOfMonth(1));
+            colMeses.put(yMDeLun, mes);
+        }else{
+            mes = colMeses.get(yMDeLun);
+        }
+        
+        if(!mes.buscarSiSemanaExiste(fechaInSem)){
+            mes.agregarSemana(semana);
+        }
     }
 }

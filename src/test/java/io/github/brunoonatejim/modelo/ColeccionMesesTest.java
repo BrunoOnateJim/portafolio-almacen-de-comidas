@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.ArrayList;
+
 
 public class ColeccionMesesTest {
     @Test 
@@ -142,4 +144,66 @@ public class ColeccionMesesTest {
         List<Comida> colComidas = List.of(comidaSemNov, comidaSemCompNov, comidaSemCompDic, comidaSemDic);
         assertEquals(colComidas, colMeses.obtenerColComidas());
     }
+
+    @Test 
+    void agregarDiaNull(){
+        assertThrows(IllegalArgumentException.class, () -> new ColeccionMeses().agregarDia(null));
+    }
+
+    @Test 
+    void agregarDiaEnSemanaNuevaQueCruzaMeses(){
+        LocalDate fecha = LocalDate.of(2026,12,5);
+        Dia dia = new Dia(fecha);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarDia(dia);
+        List<Dia> colDias = List.of(dia);
+        List<LocalDate> semanas = List.of(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 11, 30));
+        List<LocalDate> result = new ArrayList<>();
+        for(Mes mes: colMeses.getColMeses().values()){
+            for(Semana sem: mes.getSemanas()){
+                result.add(sem.getFechaInicial());
+            }
+        }
+        List<LocalDate> fechaInMeses = List.of(LocalDate.of(2026,11,1), LocalDate.of(2026,12,1));
+        List<LocalDate> resultFechasMeses = new ArrayList<>();
+        for(Mes mes: colMeses.getColMeses().values()){
+            resultFechasMeses.add(mes.getFechaInicialMes());
+        }
+        assertEquals(fechaInMeses, resultFechasMeses);
+        List<Semana> semanasNov = colMeses.getColMeses().get(YearMonth.of(2026, 11)).getSemanas();
+        List<Semana> semanasDic = colMeses.getColMeses().get(YearMonth.of(2026, 12)).getSemanas();
+        assertSame(semanasNov.getFirst(), semanasDic.getFirst());
+        assertEquals(semanas, result);
+        assertEquals(colDias, colMeses.obtenerColDias());
+    }
+
+    @Test 
+    void agregarDiaConSemanaExistente(){
+        LocalDate fecha = LocalDate.of(2026,12,5);
+        Dia dia = new Dia(fecha);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarDia(dia);
+        LocalDate fechaDos = LocalDate.of(2026,12,6);
+        Dia diaDos = new Dia(fechaDos);
+        colMeses.agregarDia(diaDos);
+        List<Dia> colDias = List.of(dia, diaDos);
+        assertEquals(colDias, colMeses.obtenerColDias());
+    }
+
+    @Test 
+    void agregarDiaConSemanaInexistenteSoloUnMes() throws MesInexistenteException{
+        LocalDate fecha = LocalDate.of(2026,11,12);
+        Dia dia = new Dia(fecha);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarDia(dia);
+        Mes mesResult = colMeses.buscarMes(YearMonth.from(fecha));
+        List<LocalDate> semanas = List.of(LocalDate.of(2026, 11, 9));
+        List<LocalDate> fechasSemanas = new ArrayList<>();
+        for(Semana sem: mesResult.getSemanas()){
+            fechasSemanas.add(sem.getFechaInicial());
+        }
+        assertEquals(semanas, fechasSemanas);
+        assertEquals(1,colMeses.getColMeses().size());
+    }
+
 }
