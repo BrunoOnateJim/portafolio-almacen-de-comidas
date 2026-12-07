@@ -206,4 +206,15 @@ public class ColeccionMesesTest {
         assertEquals(1,colMeses.getColMeses().size());
     }
 
+    @Test 
+    void agregarDiaConDiaRepetido(){
+        LocalDate fecha = LocalDate.of(2026,11,12);
+        Dia dia = new Dia(fecha);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarDia(dia);
+        Dia diaRep = new Dia(fecha);
+        List<Dia> colDias = List.of(dia);
+        assertThrows(IllegalArgumentException.class, () -> colMeses.agregarDia(diaRep));
+        assertEquals(colDias, colMeses.obtenerColDias());
+    }
 }
