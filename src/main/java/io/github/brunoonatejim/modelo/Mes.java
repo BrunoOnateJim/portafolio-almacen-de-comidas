@@ -31,10 +31,8 @@ public class Mes implements Calculador{
         if(semana == null){
             throw new IllegalArgumentException("No se pueden agregar semanas vacias");
         }
-        for(Semana semanaL: semanas){
-            if(semanaL.getFechaInicial().isEqual(semana.getFechaInicial())){
-                throw new IllegalArgumentException("No se pueden agregar semanas repetidas");
-            }
+        if(buscarSiSemanaExiste(semana.getFechaInicial())){
+            throw new IllegalArgumentException("No se pueden agregar semanas repetidas");
         }
         LocalDate fechaSemana = semana.getFechaInicial();
         if((!YearMonth.from(fechaSemana).equals(YearMonth.from(fechaInicialMes))) && (!YearMonth.from(fechaSemana.plusDays(6)).equals(YearMonth.from(fechaInicialMes)))){
@@ -62,6 +60,18 @@ public class Mes implements Calculador{
             suma += semana.contarMacrosMes(tipo, fechaInicialMes.getMonthValue());
         }
         return suma;
+    }
+
+    public boolean buscarSiSemanaExiste(LocalDate feSemBuscada){
+        if(feSemBuscada == null){
+            throw new IllegalArgumentException("No se permite fecha nula");
+        }
+        for(Semana semana: semanas){
+            if(semana.getFechaInicial().isEqual(feSemBuscada)){
+                return true;
+            }
+        }
+        return false;
     }
     
 }

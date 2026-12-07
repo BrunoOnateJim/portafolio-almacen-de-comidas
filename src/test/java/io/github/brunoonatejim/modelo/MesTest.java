@@ -110,4 +110,31 @@ public class MesTest {
         mesDic.agregarSemana(semana);
         assertEquals(500, mesDic.calcularCaloriasTotales());
     }
-}
+
+    @Test 
+    void buscarSiSemanaExisteFechaNull(){
+        Mes mes = new Mes(LocalDate.of(2026,12,1));
+        assertThrows(IllegalArgumentException.class, () -> mes.buscarSiSemanaExiste(null));
+    }
+
+    @Test 
+    void buscarSiSemanaExisteFechaNoExiste(){
+        LocalDate feInMes = LocalDate.of(2026,12,1);
+        LocalDate feInSem = LocalDate.of(2026,11,30);
+        Mes mes = new Mes(feInMes);
+        Semana semana = new Semana(feInSem);
+        mes.agregarSemana(semana);
+        assertFalse(mes.buscarSiSemanaExiste(LocalDate.of(2026,12,7)));
+    }
+
+    @Test 
+    void buscarSiSemanaExisteFechaExiste(){
+        LocalDate feInMes = LocalDate.of(2026,12,1);
+        LocalDate feInSem = LocalDate.of(2026,11,30);
+        Mes mes = new Mes(feInMes);
+        Semana semana = new Semana(feInSem);
+        mes.agregarSemana(semana);
+        assertTrue(mes.buscarSiSemanaExiste(feInSem));
+    }
+}   
+
