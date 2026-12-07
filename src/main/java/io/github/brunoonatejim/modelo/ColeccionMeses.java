@@ -112,4 +112,13 @@ public class ColeccionMeses {
             mes.agregarSemana(semana);
         }
     }
+
+    public void agregarDias(List<Dia> colDias){
+        if(colDias == null){
+            throw new IllegalArgumentException("No se aceptan listas nulas");
+        }
+        for(Dia dia: colDias){
+            agregarDia(dia);
+        }
+    }
 }

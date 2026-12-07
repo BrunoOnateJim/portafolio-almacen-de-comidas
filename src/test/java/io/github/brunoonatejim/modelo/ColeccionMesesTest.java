@@ -217,4 +217,57 @@ public class ColeccionMesesTest {
         assertThrows(IllegalArgumentException.class, () -> colMeses.agregarDia(diaRep));
         assertEquals(colDias, colMeses.obtenerColDias());
     }
+
+    @Test 
+    void agregarDiasListaNull(){
+        assertThrows(IllegalArgumentException.class, () -> new ColeccionMeses().agregarDias(null));
+    }
+
+    @Test 
+    void agregarDiasListaConDiaNull(){
+        List<Dia> colDias = new ArrayList<>();
+        colDias.add(null);
+        assertThrows(IllegalArgumentException.class, () -> new ColeccionMeses().agregarDias(colDias));
+    }
+
+    @Test 
+    void agregarDiasListaConDiaRepetido(){
+        LocalDate fecha = LocalDate.of(2026,11,12);
+        Dia dia = new Dia(fecha);
+        Dia diaRep = new Dia(fecha);
+        List<Dia> colDias = new ArrayList<>();
+        colDias.add(dia);
+        colDias.add(diaRep);
+        assertThrows(IllegalArgumentException.class, () -> new ColeccionMeses().agregarDias(colDias));
+    }
+
+    @Test 
+    void agregarDiasListaCorrectamente(){
+        LocalDate fecha1 = LocalDate.of(2026,11,12);
+        Dia dia1 = new Dia(fecha1);
+        LocalDate fecha2 = LocalDate.of(2026,11,30);
+        Dia dia2 = new Dia(fecha2);
+        Dia dia3 = new Dia(LocalDate.of(2026,2,1)); 
+        List<Dia> colDiasOrdenada = new ArrayList<>();
+        colDiasOrdenada.add(dia3);
+        colDiasOrdenada.add(dia1);
+        colDiasOrdenada.add(dia2);
+        List<Dia> colDiasDesordenada = new ArrayList<>();
+        colDiasDesordenada.add(dia2);
+        colDiasDesordenada.add(dia1);
+        colDiasDesordenada.add(dia3);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarDias(colDiasDesordenada);
+        assertEquals(colDiasOrdenada, colMeses.obtenerColDias());
+        assertEquals(4, colMeses.getColMeses().size());
+    }
+
+    @Test 
+    void agregarDiasListaVacia(){
+        List<Dia> colDias = new ArrayList<>();
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarDias(colDias);
+        assertEquals(colDias, colMeses.obtenerColDias());
+        assertEquals(0, colMeses.getColMeses().size());
+    }
 }
