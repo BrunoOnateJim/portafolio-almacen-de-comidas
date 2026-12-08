@@ -1,12 +1,13 @@
 package io.github.brunoonatejim.modelo;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public class Menu {
     
-    public static void mostrarMenu(ColeccionMeses colMeses){
+    public static void mostrarMenu(ColeccionMeses colMeses, Path ruta){
         Scanner scanner = new Scanner(System.in);
         String opcion = "";
         while(!"S".equalsIgnoreCase(opcion)){

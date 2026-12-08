@@ -103,4 +103,63 @@ public class ConectorArchivoConColeccionTest {
 
         assertThrows(ErrorDeArchivoException.class, () -> ConectorArchivoConColeccion.obtenerColMesesDesdeCSV(ruta));
     }
+
+    @Test 
+    void guardarColMesesEnCSVRutaNull(){
+        ColeccionMeses colMeses = new ColeccionMeses();
+        assertThrows(IllegalArgumentException.class, ()-> ConectorArchivoConColeccion.guardarColMesesEnCSV(null, colMeses));
+    }
+
+    @Test 
+    void guardarColMesesEnCSVColMesesNull(@TempDir Path carpeta){
+        ColeccionMeses colMeses = null;
+        Path ruta = carpeta.resolve("archivo.csv");
+        assertThrows(IllegalArgumentException.class, ()-> ConectorArchivoConColeccion.guardarColMesesEnCSV(ruta, colMeses));
+    }
+
+    @Test
+    void guardarColMesesEnCSVCorrectamente(@TempDir Path carpeta) throws ErrorDeArchivoException {
+        Path ruta = carpeta.resolve("sub1/sub2/coleccion.csv");
+        ColeccionMeses colMeses = new ColeccionMeses();
+
+        LocalDate fecha1 = LocalDate.of(2026, 1, 31);
+        Dia dia1 = new Dia(fecha1);
+        dia1.agregarComida(new Comida("Avena", 250, 12.0f, 40.0f, 5.0f));
+
+        LocalDate fecha2 = LocalDate.of(2026, 2, 1);
+        Dia dia2 = new Dia(fecha2);
+        dia2.agregarComida(new Comida("Huevo", 200, 18.0f, 2.0f, 14.0f));
+
+        LocalDate fecha3 = LocalDate.of(2026, 5, 15);
+        Dia dia3 = new Dia(fecha3);
+        dia3.agregarComida(new Comida("Salmon", 450, 35.0f, 0.0f, 30.0f));
+
+        colMeses.agregarDias(List.of(dia1, dia2, dia3));
+        ConectorArchivoConColeccion.guardarColMesesEnCSV(ruta, colMeses);
+
+        ColeccionMeses cargada = ConectorArchivoConColeccion.obtenerColMesesDesdeCSV(ruta);
+        List<LocalDate> fechaResult = new ArrayList<>();
+        for (Mes mes : cargada.getColMeses().values()) {
+            for (Semana semana : mes.getSemanas()) {
+                for (Dia dia : semana.getDias()) {
+                    if (dia != null) {
+                        fechaResult.add(dia.getFecha());
+                    }
+                }
+            }
+        }
+
+        List<LocalDate> fechaEsperada = List.of(fecha1, fecha2, fecha1, fecha2, fecha3);
+        assertEquals(fechaEsperada, fechaResult);
+    }
+
+    @Test
+    void guardarColMesesEnCSVErrorAlCrearCarpetas(@TempDir Path carpeta) throws IOException {
+        Path archivoBloqueo = carpeta.resolve("bloqueo");
+        Files.createFile(archivoBloqueo);
+        Path ruta = archivoBloqueo.resolve("subcarpeta/coleccion.csv");
+        ColeccionMeses colMeses = new ColeccionMeses();
+
+        assertThrows(ErrorDeArchivoException.class, () -> ConectorArchivoConColeccion.guardarColMesesEnCSV(ruta, colMeses));
+    }
 }

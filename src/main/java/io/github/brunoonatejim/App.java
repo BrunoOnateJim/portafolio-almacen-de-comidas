@@ -19,6 +19,6 @@ public class App
             System.out.println("Error al leer el archivo CSV se encuentra dañado en: "+ruta+"\n"+ e.getMessage());
             return;
         }
-        Menu.mostrarMenu(colMeses);
+        Menu.mostrarMenu(colMeses, ruta);
     }
 }
