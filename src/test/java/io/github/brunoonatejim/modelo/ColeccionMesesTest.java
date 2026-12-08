@@ -270,4 +270,50 @@ public class ColeccionMesesTest {
         assertEquals(colDias, colMeses.obtenerColDias());
         assertEquals(0, colMeses.getColMeses().size());
     }
+
+    @Test 
+    void buscarDiaFechaNull(){
+        ColeccionMeses colMeses = new ColeccionMeses();
+        assertThrows(IllegalArgumentException.class, ()->colMeses.buscarDia(null));
+    }
+
+    @Test 
+    void buscarDiaExistente(){
+        LocalDate fecha = LocalDate.of(2026,11,5);
+        Dia dia = new Dia(fecha);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarDia(dia);
+        Dia dia2 = new Dia(LocalDate.of(2026,1,3));
+        Dia dia3 = new Dia(LocalDate.of(2026,10,28));
+        colMeses.agregarDia(dia3);
+        colMeses.agregarDia(dia2);
+        Dia result = colMeses.buscarDia(fecha);
+        assertSame(dia, result);    
+    }
+
+    @Test 
+    void buscarDiaInexistente(){
+        LocalDate fecha = LocalDate.of(2026,11,5);
+        Dia dia = new Dia(fecha);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarDia(dia);
+        Dia dia2 = new Dia(LocalDate.of(2026,1,3));
+        Dia dia3 = new Dia(LocalDate.of(2026,10,28));
+        colMeses.agregarDia(dia3);
+        colMeses.agregarDia(dia2);
+        assertNull(colMeses.buscarDia(LocalDate.of(2027,10,1)));
+    }
+
+    @Test 
+    void buscarDiaInexistenteFechasMismaSemana(){
+        LocalDate fecha = LocalDate.of(2026,11,5);
+        Dia dia = new Dia(fecha);
+        ColeccionMeses colMeses = new ColeccionMeses();
+        colMeses.agregarDia(dia);
+        Dia dia2 = new Dia(LocalDate.of(2026,1,3));
+        Dia dia3 = new Dia(LocalDate.of(2026,10,28));
+        colMeses.agregarDia(dia3);
+        colMeses.agregarDia(dia2);
+        assertNull(colMeses.buscarDia(LocalDate.of(2026,10,26   )));
+    }
 }
