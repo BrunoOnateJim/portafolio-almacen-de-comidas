@@ -1,6 +1,7 @@
 package io.github.brunoonatejim.modelo;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public class Menu {
@@ -27,7 +28,7 @@ public class Menu {
         scanner.close();
     }
 
-    public static Comida registrarComida(ColeccionMeses colMeses, Scanner scanner){
+    public static void registrarComida(ColeccionMeses colMeses, Scanner scanner){
         boolean comidaValida = false;
         Comida comida = null;
         while(!comidaValida){
@@ -44,7 +45,14 @@ public class Menu {
                 System.out.println(e.getMessage());
             }
         }
-        return comida;
+        LocalDate fecha = obtenerFecha(scanner);
+        Dia dia = colMeses.buscarDia(fecha);
+        if(dia == null){
+            dia = new Dia(fecha);
+            colMeses.agregarDia(dia);
+        }
+        dia.agregarComida(comida);
+        System.out.println("La comida "+comida.getNombre()+" ha sido agregada al dia "+dia.getFecha()+" correctamente");
     }
 
     private static int obtenerCaloriasValidas(Scanner scanner){
@@ -77,15 +85,19 @@ public class Menu {
         return macro;
     }
 
-    private static boolean buscarSiDiaExiste(ColeccionMeses colMeses, LocalDate fecha){
-        if(colMeses == null){
-            throw new IllegalArgumentException("No se acepta Coleccion De Meses Nulo");
-        }
-        for(Dia dia: colMeses.obtenerColDias()){
-            if(dia.getFecha().isEqual(fecha)){
-                return true;
+    private static LocalDate obtenerFecha(Scanner scanner){
+        boolean fechaCorrecta = false;
+        LocalDate fecha = null;
+        while(!fechaCorrecta){
+            try{
+                System.out.println("Ingresa la fecha con formato AAAA-MM-DD ejemplo 2026-12-08");
+                String preFech = scanner.nextLine().trim();
+                fecha = LocalDate.parse(preFech);
+                fechaCorrecta = true;
+            }catch(DateTimeParseException e){
+                System.out.println("Error el formato debe ser: AAAA-MM-DD ejemplo 2026-12-08");
             }
         }
-        return false;
+        return fecha;
     }
 }
