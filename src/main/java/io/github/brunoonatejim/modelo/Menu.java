@@ -10,7 +10,8 @@ public class Menu {
     public static void mostrarMenu(ColeccionMeses colMeses, Path ruta){
         Scanner scanner = new Scanner(System.in);
         String opcion = "";
-        while(!"S".equalsIgnoreCase(opcion)){
+        boolean terminar = false;
+        while(!terminar){
             System.out.println("Ingresa una opcion: ");
             System.out.println("C. Registrar comida");
             System.out.println("G. Guardar cambios");
@@ -26,7 +27,14 @@ public class Menu {
                     break;
 
                 case "S":
-                    System.out.println("Saliendo...");
+                    if(!guardarCambioManual(colMeses, ruta)){
+                        if(queHacerSiNoSeGuarda(scanner)){
+                            terminar = true;
+                        }
+                    }else{
+                        System.out.println("Saliendo...");
+                        terminar = true;
+                    }
                     break;
                 default:
                     System.out.println("Opcion invalida");
@@ -108,13 +116,35 @@ public class Menu {
         return fecha;
     }
 
-    private static void guardarCambioManual(ColeccionMeses colMeses, Path ruta){
+    private static boolean guardarCambioManual(ColeccionMeses colMeses, Path ruta){
         try{
             ConectorArchivoConColeccion.guardarColMesesEnCSV(ruta, colMeses);
-            System.out.println("Guardado correctamnete");
+            System.out.println("Guardado correctamente");
+            return true;
         }catch(ErrorDeArchivoException e){
             System.out.println(e.getMessage());
+            return false;
         }
+    }
+
+    private static boolean queHacerSiNoSeGuarda(Scanner scanner){
+        String opcion = "";
+        while(!"N".equalsIgnoreCase(opcion)){
+            System.out.println("Hubo un error al guardar los datos actuales "+ 
+            "\nSalir sin guardar? (S/N)");
+            opcion = scanner.nextLine();
+            switch (opcion.toUpperCase()) {
+                case "S":
+                    return true;
+            
+                case "N":
+                    break;
+
+                default:
+                    break;
+            }
+        }
+        return false;
     }
     
 }
