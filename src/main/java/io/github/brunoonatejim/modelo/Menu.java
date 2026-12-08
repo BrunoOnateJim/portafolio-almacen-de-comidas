@@ -12,13 +12,19 @@ public class Menu {
         String opcion = "";
         while(!"S".equalsIgnoreCase(opcion)){
             System.out.println("Ingresa una opcion: ");
-            System.out.println("H. Registrar comida");
+            System.out.println("C. Registrar comida");
+            System.out.println("G. Guardar cambios");
             System.out.println("S. salir");
             opcion = scanner.nextLine();
             switch(opcion.toUpperCase()){
-                case "H":
+                case "C":
                     registrarComida(colMeses, scanner);
                     break;
+
+                case "G":
+                    guardarCambioManual(colMeses, ruta);
+                    break;
+
                 case "S":
                     System.out.println("Saliendo...");
                     break;
@@ -101,4 +107,14 @@ public class Menu {
         }
         return fecha;
     }
+
+    private static void guardarCambioManual(ColeccionMeses colMeses, Path ruta){
+        try{
+            ConectorArchivoConColeccion.guardarColMesesEnCSV(ruta, colMeses);
+            System.out.println("Guardado correctamnete");
+        }catch(ErrorDeArchivoException e){
+            System.out.println(e.getMessage());
+        }
+    }
+    
 }
