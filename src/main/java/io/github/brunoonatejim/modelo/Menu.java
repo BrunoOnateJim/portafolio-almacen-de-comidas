@@ -4,7 +4,7 @@ import java.util.Scanner;
 
 public class Menu {
     
-    public static void mostrarMenu(){
+    public static void mostrarMenu(ColeccionMeses colMeses){
         Scanner scanner = new Scanner(System.in);
         String opcion = "";
         while(!"S".equalsIgnoreCase(opcion)){
