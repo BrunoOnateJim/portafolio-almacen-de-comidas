@@ -3,7 +3,9 @@ package io.github.brunoonatejim.modelo;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.time.format.TextStyle;
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 
 import io.github.brunoonatejim.modelo.Buscador.AscendenteDescendente;
@@ -16,16 +18,17 @@ public class Menu {
         String opcion = "";
         boolean terminar = false;
         while(!terminar){
-            System.out.println();                    
             System.out.println("- ".repeat(30));
+            System.out.println();                    
             System.out.println("Ingresa una opcion: ");
             System.out.println("C. Registrar comida");
             System.out.println("G. Guardar cambios");
             System.out.println("R. Ver registro (Comidas/Dias/Semanas/Meses)");
             System.out.println("S. salir");                    
-            System.out.println("- ".repeat(30));
             System.out.println();
+             System.out.println("- ".repeat(30));
             opcion = scanner.nextLine();
+
             switch(opcion.toUpperCase()){
                 case "C":
                     registrarComida(colMeses, scanner);
@@ -166,16 +169,16 @@ public class Menu {
         String opcion = "";
         boolean enBucle = true;
         while(enBucle){
-            System.out.println();                    
             System.out.println("- ".repeat(30));
+            System.out.println();                    
             System.out.println("Que parte de tu registro quieres ver");
             System.out.println("C. Comidas");
             System.out.println("D. Dias");
             System.out.println("S. Semanas");
             System.out.println("M. Meses");
             System.out.println("V. Volver al menu principal");
+            System.out.println();
             System.out.println("- ".repeat(30));
-            System.out.println();      
             opcion = scanner.nextLine();
             switch (opcion.toUpperCase()) {
                 case "C":
@@ -183,7 +186,7 @@ public class Menu {
                     break;
 
                 case "D":
-                    
+                    subMenuVerDias(scanner, colMeses);
                     break;
 
                 case "S":
@@ -206,8 +209,9 @@ public class Menu {
     }
 
     private static void imprimirComida(Comida comida){
+        System.out.println("- ".repeat(30));
         System.out.println();                    
-        System.out.println("- ".repeat(30)); 
+         
         System.out.println(comida.getNombre()+
         "\nCalorias: "+comida.getCalorias()+
         "\nProteinas: "+comida.getProteinas()+
@@ -237,14 +241,15 @@ public class Menu {
                     imprimirComida(comida);
                 }
             }
-            System.out.println();                    
             System.out.println("- ".repeat(30));
+            System.out.println();                    
             System.out.println("Como quieres ordenar tus comidas");
             System.out.println("A. De menor a mayor");
             System.out.println("Z. De mayor a menor");
             System.out.println("R. Regresar");                   
-            System.out.println("- ".repeat(30));
             System.out.println(); 
+            System.out.println("- ".repeat(30));
+            
             opcion = scanner.nextLine();
             CriterioBusqueda criterio;
             switch (opcion.toUpperCase()) {
@@ -274,15 +279,16 @@ public class Menu {
     public static CriterioBusqueda saberPorCriterioQueOrdenar(Scanner scanner){
         String opcion = "";
         while(true){
-            System.out.println();                    
             System.out.println("- ".repeat(30));
+            System.out.println();                    
             System.out.println("Por que tipo quieres ordenar tus comidas");
             System.out.println("K. Calorias");
             System.out.println("P. Proteinas");
             System.out.println("G. Grasas");
             System.out.println("C. Carbohidratos");                    
-            System.out.println("- ".repeat(30));
             System.out.println();
+            System.out.println("- ".repeat(30));
+            
             opcion = scanner.nextLine();
             switch (opcion.toUpperCase()) {
                 case "K":
@@ -303,4 +309,66 @@ public class Menu {
         }
     }
     
+    private static void imprimirDia(Dia dia){
+        Locale espaniol = Locale.forLanguageTag("es-MX");
+        String nombreDia = dia.getFecha().getDayOfWeek().getDisplayName(TextStyle.FULL, espaniol);
+        System.out.println("- ".repeat(30));
+        System.out.println();                    
+        System.out.println(nombreDia.substring(0,1).toUpperCase()+nombreDia.substring(1)+" "+dia.getFecha());
+        System.out.println();
+        System.out.println("- ".repeat(30)); 
+    }
+
+    public static void subMenuVerDias(Scanner scanner, ColeccionMeses colMeses){
+        List<Dia> colDias = colMeses.obtenerColDias();
+            if(colDias.size() == 0){
+                System.out.println("No se encuentra ningun dia registrado");
+                return;
+            }else{
+                for(Dia dia: colDias){
+                    imprimirDia(dia);
+                }
+            }
+        String opcion;
+        boolean enBucle = true;
+        
+        while(enBucle){
+            System.out.println("- ".repeat(30));
+            System.out.println();   
+            System.out.println("Escribe la fecha del dia al que quieras acceder ejemplo 2026-08-01");  
+            System.out.println("S. Salir");         
+            System.out.println();
+            System.out.println("- ".repeat(30));
+            opcion = scanner.nextLine().trim();
+            LocalDate fecha;
+            switch (opcion) {
+                case "S","s":
+                    enBucle = false;
+                    break;
+            
+                default:
+                    try{
+                        fecha = LocalDate.parse(opcion); 
+                    }catch(DateTimeParseException e){
+                        System.out.println("Error el formato debe ser: AAAA-MM-DD ejemplo 2026-12-08");
+                        continue;
+                    }
+                    Dia dia = colMeses.buscarDia(fecha);
+                        if(dia == null){
+                            System.out.println("Dia no encontrado verifica la fecha");
+                        }else{
+                            List<Comida> colComidas = dia.getComidas();
+                            imprimirDia(dia);
+                            if(colComidas.size() == 0){
+                                System.out.println("Este dia no tiene comidas");
+                            }else{
+                                for(Comida comida: colComidas){
+                                    imprimirComida(comida);
+                                } 
+                            }
+                        }
+                    break;
+            }
+        }
+    }
 }
