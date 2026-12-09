@@ -2,9 +2,13 @@ package io.github.brunoonatejim.modelo;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Map;
 import java.util.ArrayList;
 
 
@@ -315,5 +319,77 @@ public class ColeccionMesesTest {
         colMeses.agregarDia(dia3);
         colMeses.agregarDia(dia2);
         assertNull(colMeses.buscarDia(LocalDate.of(2026,10,26   )));
+    }
+
+    @Test
+    void obtenerSemanasUnicasColeccionVacia() {
+        ColeccionMeses coleccion = new ColeccionMeses();
+
+        Map<LocalDate, Semana> resultado = coleccion.obtenerSemanasUnicas();
+
+        assertTrue(resultado.isEmpty());
+    }
+
+    @Test
+    void obtenerSemanasUnicasSemanaEntreDosMesesApareceUnaSolaVez() {
+        ColeccionMeses coleccion = new ColeccionMeses();
+        LocalDate fechaEnMesUno = LocalDate.of(2026, 1, 31);
+        LocalDate fechaEnMesDos = LocalDate.of(2026, 2, 1);
+        LocalDate lunesEsperado = LocalDate.of(2026, 1, 26);
+
+        coleccion.agregarDia(new Dia(fechaEnMesUno));
+        coleccion.agregarDia(new Dia(fechaEnMesDos));
+
+        Map<LocalDate, Semana> resultado = coleccion.obtenerSemanasUnicas();
+
+        assertEquals(1, resultado.size());
+        assertTrue(resultado.containsKey(lunesEsperado));
+        assertNotNull(resultado.get(lunesEsperado));
+    }
+
+    @Test
+    void obtenerSemanasUnicasOrdenadasCronologicamenteConVariasSemanas() {
+        ColeccionMeses coleccion = new ColeccionMeses();
+        coleccion.agregarDia(new Dia(LocalDate.of(2026, 12, 9)));
+        coleccion.agregarDia(new Dia(LocalDate.of(2026, 8, 20)));
+        coleccion.agregarDia(new Dia(LocalDate.of(2026, 11, 10)));
+        coleccion.agregarDia(new Dia(LocalDate.of(2026, 9, 16)));
+        coleccion.agregarDia(new Dia(LocalDate.of(2026, 10, 5)));
+
+        List<LocalDate> llavesOrdenadas = new ArrayList<>(coleccion.obtenerSemanasUnicas().keySet());
+
+        List<LocalDate> esperadas = List.of(
+                LocalDate.of(2026, 8, 17),
+                LocalDate.of(2026, 9, 14),
+                LocalDate.of(2026, 10, 5),
+                LocalDate.of(2026, 11, 9),
+                LocalDate.of(2026, 12, 7)
+        );
+        assertEquals(esperadas, llavesOrdenadas);
+    }
+
+    @Test
+    void obtenerSemanasUnicasGetConFechaQueNoEsLunesDevuelveNull() {
+        ColeccionMeses coleccion = new ColeccionMeses();
+        LocalDate lunesRegistrado = LocalDate.of(2026, 12, 7);
+        LocalDate miercolesRegistrado = LocalDate.of(2026, 12, 9);
+        coleccion.agregarDia(new Dia(miercolesRegistrado));
+
+        Map<LocalDate, Semana> resultado = coleccion.obtenerSemanasUnicas();
+
+        assertNotNull(resultado.get(lunesRegistrado));
+        assertNull(resultado.get(miercolesRegistrado));
+    }
+
+    @Test
+    void obtenerSemanasUnicasGetConLunesNoRegistradoDevuelveNull() {
+        ColeccionMeses coleccion = new ColeccionMeses();
+        LocalDate lunesRegistrado = LocalDate.of(2026, 12, 7);
+        coleccion.agregarDia(new Dia(LocalDate.of(2026, 12, 9)));
+
+        Map<LocalDate, Semana> resultado = coleccion.obtenerSemanasUnicas();
+
+        assertNotNull(resultado.get(lunesRegistrado));
+        assertNull(resultado.get(LocalDate.of(2026, 11, 2)));
     }
 }

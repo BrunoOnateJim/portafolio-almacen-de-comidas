@@ -41,7 +41,8 @@ public class ColeccionMeses {
         Mes mes = colMeses.get(clave);
         return mes;
     }
-    private Map<LocalDate, Semana> obtenerSemanasUnicas(){
+    //el metodo es publico porque se usara para obtener las semanas unicas en menu, regresa un TreeMap nuevo de las semanas unicas
+    public Map<LocalDate, Semana> obtenerSemanasUnicas(){
         Map<LocalDate, Semana> semUnicas = new TreeMap<>();
         for(Mes mes: colMeses.values()){
             for(Semana semana: mes.getSemanas()){
