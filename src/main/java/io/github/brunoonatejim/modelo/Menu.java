@@ -3,7 +3,11 @@ package io.github.brunoonatejim.modelo;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Scanner;
+
+import io.github.brunoonatejim.modelo.Buscador.AscendenteDescendente;
+import io.github.brunoonatejim.modelo.Buscador.CriterioBusqueda;
 
 public class Menu {
     
@@ -12,10 +16,15 @@ public class Menu {
         String opcion = "";
         boolean terminar = false;
         while(!terminar){
+            System.out.println();                    
+            System.out.println("- ".repeat(30));
             System.out.println("Ingresa una opcion: ");
             System.out.println("C. Registrar comida");
             System.out.println("G. Guardar cambios");
-            System.out.println("S. salir");
+            System.out.println("R. Ver registro (Comidas/Dias/Semanas/Meses)");
+            System.out.println("S. salir");                    
+            System.out.println("- ".repeat(30));
+            System.out.println();
             opcion = scanner.nextLine();
             switch(opcion.toUpperCase()){
                 case "C":
@@ -36,8 +45,14 @@ public class Menu {
                         terminar = true;
                     }
                     break;
+
+                case "R":
+                    subMenuRegistro(scanner, colMeses);
+                    break;
+
                 default:
                     System.out.println("Opcion invalida");
+                    break;
             }
         }
         scanner.close();
@@ -145,6 +160,147 @@ public class Menu {
             }
         }
         return false;
+    }
+
+    public static void subMenuRegistro(Scanner scanner, ColeccionMeses colMeses){
+        String opcion = "";
+        boolean enBucle = true;
+        while(enBucle){
+            System.out.println();                    
+            System.out.println("- ".repeat(30));
+            System.out.println("Que parte de tu registro quieres ver");
+            System.out.println("C. Comidas");
+            System.out.println("D. Dias");
+            System.out.println("S. Semanas");
+            System.out.println("M. Meses");
+            System.out.println("V. Volver al menu principal");
+            System.out.println("- ".repeat(30));
+            System.out.println();      
+            opcion = scanner.nextLine();
+            switch (opcion.toUpperCase()) {
+                case "C":
+                    subMenuVerComidas(scanner, colMeses);
+                    break;
+
+                case "D":
+                    
+                    break;
+
+                case "S":
+                    
+                    break;
+
+                case "M":
+                    
+                    break;
+
+                case "V":
+                    enBucle = false;
+                    break;
+            
+                default:
+                    System.out.println("Opcion invalida");
+                    break;
+            }
+        }
+    }
+
+    private static void imprimirComida(Comida comida){
+        System.out.println();                    
+        System.out.println("- ".repeat(30)); 
+        System.out.println(comida.getNombre()+
+        "\nCalorias: "+comida.getCalorias()+
+        "\nProteinas: "+comida.getProteinas()+
+        "\nGrasas: "+comida.getGrasas()+
+        "\nCarbohidratos: "+comida.getCarbohidratos());
+
+        System.out.println();                    
+        System.out.println("- ".repeat(30));          
+    }
+
+    private static void imprimirListaComidaOrdenada(List<Comida> colComidas, AscendenteDescendente tipo, CriterioBusqueda criterio){
+        for(Comida comida: Buscador.ordenarPorCriterio(colComidas, tipo, criterio)){
+                        imprimirComida(comida);
+                    }
+    }
+
+    public static void subMenuVerComidas(Scanner scanner, ColeccionMeses colMeses){
+        String opcion;
+        boolean enBucle = true;
+        while(enBucle){
+            List<Comida> colComidas = colMeses.obtenerColComidas();
+
+            if(colComidas.size() == 0){
+            System.out.println("No se encuentra ninguna comida registrada por el momento");
+            }else{
+                for(Comida comida: colComidas){
+                    imprimirComida(comida);
+                }
+            }
+            System.out.println();                    
+            System.out.println("- ".repeat(30));
+            System.out.println("Como quieres ordenar tus comidas");
+            System.out.println("A. De menor a mayor");
+            System.out.println("Z. De mayor a menor");
+            System.out.println("R. Regresar");                   
+            System.out.println("- ".repeat(30));
+            System.out.println(); 
+            opcion = scanner.nextLine();
+            CriterioBusqueda criterio;
+            switch (opcion.toUpperCase()) {
+                case "A":
+                    criterio = saberPorCriterioQueOrdenar(scanner);
+                    imprimirListaComidaOrdenada(colComidas, AscendenteDescendente.ASCENDENTE, criterio);
+                    enBucle = false;
+                    break;
+                
+                case "Z":
+                    criterio = saberPorCriterioQueOrdenar(scanner);
+                    imprimirListaComidaOrdenada(colComidas, AscendenteDescendente.DESCENDENTE, criterio);
+                    enBucle = false;
+                    break;
+
+                case "R":
+                    enBucle = false;
+                    break;
+
+                default:
+                    System.out.println("Opcion invalida");
+                    break;
+            }
+        }
+    }
+
+    public static CriterioBusqueda saberPorCriterioQueOrdenar(Scanner scanner){
+        String opcion = "";
+        while(true){
+            System.out.println();                    
+            System.out.println("- ".repeat(30));
+            System.out.println("Por que tipo quieres ordenar tus comidas");
+            System.out.println("K. Calorias");
+            System.out.println("P. Proteinas");
+            System.out.println("G. Grasas");
+            System.out.println("C. Carbohidratos");                    
+            System.out.println("- ".repeat(30));
+            System.out.println();
+            opcion = scanner.nextLine();
+            switch (opcion.toUpperCase()) {
+                case "K":
+                    return CriterioBusqueda.CALORIAS;
+            
+                case "P":
+                    return CriterioBusqueda.PROTEINAS;
+
+                case "G":
+                    return CriterioBusqueda.GRASAS;
+
+                case "C":
+                    return CriterioBusqueda.CARBOHIDRATOS;
+                default:
+                    System.out.println("opcion no valida");
+                    break;
+            }
+        }
     }
     
 }
