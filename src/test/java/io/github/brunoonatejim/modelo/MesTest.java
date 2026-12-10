@@ -3,6 +3,8 @@ package io.github.brunoonatejim.modelo;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MesTest {
     @Test 
@@ -135,6 +137,22 @@ public class MesTest {
         Semana semana = new Semana(feInSem);
         mes.agregarSemana(semana);
         assertTrue(mes.buscarSiSemanaExiste(feInSem));
+    }
+
+    @Test
+    void getSemanasDevuelveEnOrdenCronologico() {
+        Mes mes = new Mes(LocalDate.of(2026, 12, 1));
+        Semana semanaDic = new Semana(LocalDate.of(2026, 12, 7));
+        Semana semanaNov = new Semana(LocalDate.of(2026, 11, 30));
+
+        mes.agregarSemana(semanaDic);
+        mes.agregarSemana(semanaNov);
+        List<LocalDate> fechasResult = new ArrayList<>();
+        for(Semana semana: mes.getSemanas()){
+             fechasResult.add(semana.getFechaInicial());
+        }
+        assertEquals(
+                List.of(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 7)), fechasResult);
     }
 }   
 
