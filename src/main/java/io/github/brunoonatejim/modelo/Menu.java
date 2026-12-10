@@ -1,12 +1,16 @@
 package io.github.brunoonatejim.modelo;
 
 import java.nio.file.Path;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Scanner;
+
 
 import io.github.brunoonatejim.modelo.Buscador.AscendenteDescendente;
 import io.github.brunoonatejim.modelo.Buscador.CriterioBusqueda;
@@ -190,7 +194,7 @@ public class Menu {
                     break;
 
                 case "S":
-                    
+                    subMenuVerSemanas(scanner, colMeses);
                     break;
 
                 case "M":
@@ -367,6 +371,74 @@ public class Menu {
                                 } 
                             }
                         }
+                    break;
+            }
+        }
+    }
+
+    private static void imprimirSemana(Semana semana){   
+        System.out.println("- ".repeat(30));
+        System.out.println(); 
+        System.out.println("Semana del "+semana.getFechaInicial()+" al "+semana.getFechaInicial().plusDays(6));
+        System.out.println();
+        System.out.println("- ".repeat(30)); 
+    }
+
+    public static void subMenuVerSemanas(Scanner scanner, ColeccionMeses colMeses){
+        Map<LocalDate, Semana> semUnicas = colMeses.obtenerSemanasUnicas();
+        if(semUnicas.size() == 0){
+            System.out.println("No se encontraron semanas registradas");
+            return;
+        }else{
+            for(Semana semana: semUnicas.values()){
+                imprimirSemana(semana);
+            }
+        }
+        String opcion;
+        boolean enBucle = true;
+        while(enBucle){
+            System.out.println("- ".repeat(30));
+            System.out.println();   
+            System.out.println("Escribe la fecha de cualquier dia que este dentro de la semana a la que quieras acceder ejemplo 2026-08-01");  
+            System.out.println("M. volver a mostrar todas las semanas"); 
+            System.out.println("S. Salir");           
+            System.out.println();
+            System.out.println("- ".repeat(30));
+            opcion = scanner.nextLine().trim();
+            LocalDate fecha;
+            LocalDate fechaLunes;
+            switch (opcion) {
+                case "S","s":
+                    enBucle = false;
+                    break;
+
+                case "M", "m":
+                    for(Semana semana: semUnicas.values()){
+                        imprimirSemana(semana);
+                    }
+                    break;
+                    
+                default:
+                    try{
+                        fecha = LocalDate.parse(opcion);
+                        fechaLunes = fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                    }catch(DateTimeParseException e){
+                        System.out.println("Error el formato debe ser: AAAA-MM-DD ejemplo 2026-12-08");
+                        continue;
+                    }
+                    Semana semanaBuscada = semUnicas.get(fechaLunes);
+                    if(semanaBuscada == null){
+                        System.out.println("No se encontro la semana, verifica la fecha");
+                    }else{
+                        ColeccionMeses colMesesDeSemana = new ColeccionMeses();
+                        Dia[] dias = semanaBuscada.getDias();
+                        for(Dia dia:dias){
+                            if(dia != null){
+                                colMesesDeSemana.agregarDia(dia);
+                            }
+                        }
+                        subMenuVerDias(scanner, colMesesDeSemana);
+                    }
                     break;
             }
         }
