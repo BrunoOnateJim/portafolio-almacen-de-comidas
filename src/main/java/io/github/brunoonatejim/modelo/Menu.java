@@ -3,6 +3,7 @@ package io.github.brunoonatejim.modelo;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
 import java.time.temporal.TemporalAdjusters;
@@ -201,7 +202,7 @@ public class Menu {
                     break;
 
                 case "M":
-                    
+                    subMenuVerMeses(scanner, colMeses);
                     break;
 
                 case "V":
@@ -322,6 +323,8 @@ public class Menu {
         System.out.println("- ".repeat(30));
         System.out.println();                    
         System.out.println(nombreDia.substring(0,1).toUpperCase()+nombreDia.substring(1)+" "+dia.getFecha());
+        System.out.println("Calorias totales: "+dia.calcularCaloriasTotales()+"  Proteinas Totales: "+dia.contarMacros(CriterioSuma.PROTEINAS)+
+        "\nGrasas Totales: "+dia.contarMacros(CriterioSuma.GRASAS)+"  Carbohidratos Totales: "+dia.contarMacros(CriterioSuma.CARBOHIDRATOS));
         System.out.println();
         System.out.println("- ".repeat(30)); 
     }
@@ -382,6 +385,8 @@ public class Menu {
         System.out.println("- ".repeat(30));
         System.out.println(); 
         System.out.println("Semana del "+semana.getFechaInicial()+" al "+semana.getFechaInicial().plusDays(6));
+        System.out.println("Calorias totales: "+semana.calcularCaloriasTotales()+"  Proteinas Totales: "+semana.contarMacros(CriterioSuma.PROTEINAS)+
+        "\nGrasas Totales: "+semana.contarMacros(CriterioSuma.GRASAS)+"  Carbohidratos Totales: "+semana.contarMacros(CriterioSuma.CARBOHIDRATOS));
         System.out.println();
         System.out.println("- ".repeat(30)); 
     }
@@ -444,9 +449,64 @@ public class Menu {
         String nombreMes = mes.getFechaInicialMes().getMonth().getDisplayName(TextStyle.FULL, espaniol);
         System.out.println("- ".repeat(30));
         System.out.println(); 
-        System.out.println(nombreMes.substring(0,1).toUpperCase()+nombreMes.substring(1)+"  "+mes.getFechaInicialMes().getYear());
+        System.out.println(nombreMes.substring(0,1).toUpperCase()+nombreMes.substring(1)+" "+mes.getFechaInicialMes().getYear());
+        System.out.println("Calorias totales: "+mes.calcularCaloriasTotales()+"  Proteinas Totales: "+mes.contarMacros(CriterioSuma.PROTEINAS)+
+        "\nGrasas Totales: "+mes.contarMacros(CriterioSuma.GRASAS)+"  Carbohidratos Totales: "+mes.contarMacros(CriterioSuma.CARBOHIDRATOS));
         System.out.println();
         System.out.println("- ".repeat(30)); 
 
+    }
+
+    public static void subMenuVerMeses(Scanner scanner, ColeccionMeses colMeses){
+        if(colMeses.getColMeses().size() == 0){
+            System.out.println("No se encuentran meses registrados");
+            return;
+        }else{
+            for(Mes mes: colMeses.getColMeses().values()){
+                imprimirMes(mes);
+            }
+        }
+
+        String opcion;
+        boolean enBucle = true;
+        while(enBucle){
+            System.out.println("- ".repeat(30));
+            System.out.println();   
+            System.out.println("Escribe el Mes y Año ejemplo 2026-12 (AAAA-MM)");  
+            System.out.println("M. volver a mostrar todos los meses"); 
+            System.out.println("S. Salir");           
+            System.out.println();
+            System.out.println("- ".repeat(30));
+            opcion = scanner.nextLine().trim();
+            YearMonth anioMes;
+
+            switch (opcion) {
+                case "S","s":
+                    enBucle = false;
+                    break;
+            
+                case "M", "m":
+                    for(Mes mes: colMeses.getColMeses().values()){
+                        imprimirMes(mes);
+                    }
+                    break;
+
+                default:
+                    try{
+                        anioMes = YearMonth.parse(opcion);
+                    }catch(DateTimeParseException e){
+                        System.out.println("Error el formato debe ser: AAAA-MM ejemplo 2026-08");
+                        continue;
+                    }
+                    try{
+                        Mes mesBuscado = colMeses.buscarMes(anioMes);
+                        List<Semana> colSemanas = mesBuscado.getSemanas();
+                        subMenuVerSemanas(scanner, colSemanas);
+                    }catch(MesInexistenteException e){
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+            }
+        }
     }
 }

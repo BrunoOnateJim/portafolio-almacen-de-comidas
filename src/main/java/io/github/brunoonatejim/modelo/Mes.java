@@ -24,7 +24,15 @@ public class Mes implements Calculador{
         return fechaInicialMes;
     }
     public List<Semana> getSemanas(){
-        return Collections.unmodifiableList(semanas);
+        List<Semana> semanasOrd = ordenarSemanas();
+        return Collections.unmodifiableList(semanasOrd);
+    }
+
+    private List<Semana> ordenarSemanas(){
+        List<Semana> semOrdenadas = new ArrayList<>(semanas);
+        semOrdenadas.sort((a,b) -> a.getFechaInicial().compareTo(b.getFechaInicial()));
+        return semOrdenadas;
+
     }
 
     public void agregarSemana(Semana semana){
