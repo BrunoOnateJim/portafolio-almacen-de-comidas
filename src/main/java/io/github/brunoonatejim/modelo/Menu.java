@@ -30,6 +30,7 @@ public class Menu {
             System.out.println("C. Registrar comida");
             System.out.println("G. Guardar cambios");
             System.out.println("R. Ver registro (Comidas/Dias/Semanas/Meses)");
+            System.out.println("B. Buscar Comidas");
             System.out.println("S. salir");                    
             System.out.println();
              System.out.println("- ".repeat(30));
@@ -53,6 +54,10 @@ public class Menu {
                         System.out.println("Saliendo...");
                         terminar = true;
                     }
+                    break;
+
+                case "B":
+                    subMenuBuscar(scanner, colMeses);
                     break;
 
                 case "R":
@@ -508,5 +513,113 @@ public class Menu {
                     break;
             }
         }
+    }
+
+    public static void subMenuBuscar(Scanner scanner, ColeccionMeses colMeses){
+        String opcion;
+        boolean enBucle = true;
+        while(enBucle){
+            System.out.println("- ".repeat(30));
+            System.out.println();                    
+            System.out.println("Por que tipo quieres buscar tus comidas");
+            System.out.println("N. Nombre");
+            System.out.println("K. Calorias");
+            System.out.println("P. Proteinas");
+            System.out.println("G. Grasas");
+            System.out.println("C. Carbohidratos");   
+            System.out.println("S. Salir");                   
+            System.out.println();
+            System.out.println("- ".repeat(30));
+            opcion = scanner.nextLine();
+            List<Comida> colComida = colMeses.obtenerColComidas();
+            switch (opcion.toUpperCase()) {
+                case "N":
+                    imprimirListaComidaBuscadaNombre(scanner, colComida);
+                    break;
+                
+                case "K":
+                    imprimirListaBuscadaMacrosCalorias(colComida, scanner, "calorias", CriterioBusqueda.CALORIAS);
+                    break;
+
+                case "P":
+                    imprimirListaBuscadaMacrosCalorias(colComida, scanner, "proteinas", CriterioBusqueda.PROTEINAS);
+                    break;
+
+                case "G":
+                    imprimirListaBuscadaMacrosCalorias(colComida, scanner, "grasas", CriterioBusqueda.GRASAS);
+                    break;
+
+                case "C":
+                    imprimirListaBuscadaMacrosCalorias(colComida, scanner, "carbohidratos", CriterioBusqueda.CARBOHIDRATOS);
+                    break;
+
+                case "S":
+                    enBucle = false;
+                    break;
+
+                default:
+                    System.out.println("Opcion Invalida");
+                    break;
+            }
+        }
+    }
+    
+    public static void imprimirListaComidaBuscadaNombre(Scanner scanner, List<Comida> colComidas){
+        boolean enBucle = true;
+        String nombre;
+        List<Comida> resultadoComidas= new ArrayList<>();
+        while(enBucle){
+            System.out.println("- ".repeat(30));
+            System.out.println();                    
+            System.out.println("Escribe la comida que estas buscando");      
+            System.out.println("Enter. Salir");  
+            System.out.println();
+            System.out.println("- ".repeat(30));
+            nombre = scanner.nextLine().trim();
+            switch (nombre) {
+                case "":
+                    enBucle = false;
+                    break;
+            
+                default:
+                    try{
+                        resultadoComidas = Buscador.buscarPorNombre(colComidas, nombre);
+                    }catch(IllegalArgumentException e){
+                        System.out.println(e.getMessage());
+                        continue;
+                    }
+                    if(resultadoComidas.size() == 0){
+                        System.out.println("Comida no encontrada");
+                    }else{
+                        for(Comida comida: resultadoComidas){
+                            imprimirComida(comida);
+                        }
+                    }
+                    break;
+            }
+        }
+    }
+
+    private static void imprimirSoloListaComida(List<Comida> colComidas){
+        for(Comida comida: colComidas){
+            imprimirComida(comida);
+        }
+    }
+
+    public static void imprimirListaBuscadaMacrosCalorias(List<Comida> colComidas, Scanner scanner, String tipo, CriterioBusqueda crit){
+
+        float valor = obtenerMacrosValidos(scanner, tipo);
+        try{
+            List<Comida> colComidaResult = Buscador.buscarPorValor(colComidas, valor, crit);
+            if(colComidaResult.size()==0){
+                System.out.println("No se encontraron comidas con esa cantidad");
+            }else{
+                imprimirSoloListaComida(colComidaResult);
+            }
+        }catch(IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
+        
+                 
     }
 }
