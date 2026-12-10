@@ -122,16 +122,8 @@ public class ColeccionMeses {
             agregarDia(dia);
         }
     }
- //verificar que quien llame al metodo verifique si regro null
+ //verificar que quien llame al metodo verifique si regresa null
     public Dia buscarDia(LocalDate fecha){
-        if(fecha == null){
-            throw new IllegalArgumentException("No se acepta fecha nula");
-        }
-        for(Dia dia: obtenerColDias()){
-            if(dia.getFecha().isEqual(fecha)){
-                return dia;
-            }
-        }
-        return null;
+        return Buscador.buscarDiaPorFecha(obtenerColDias(), fecha);
     }
 }

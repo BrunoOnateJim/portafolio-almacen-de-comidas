@@ -2,6 +2,7 @@ package io.github.brunoonatejim.modelo;
 import java.util.ArrayList;
 import java.util.List;
 import java.text.Normalizer;
+import java.time.LocalDate;
 
 public class Buscador {
     private static final String MARCADOR_ENIE = "__ENIE_TEMPORAL";
@@ -118,5 +119,36 @@ public class Buscador {
             default:
                 throw new IllegalArgumentException("No existe ese tipo de ordenamiento");
         }
+    }
+
+    //La lista no debe contener elementos null
+    public static Dia buscarDiaPorFecha(List<Dia> colDias, LocalDate fecha){
+         if(fecha == null){
+            throw new IllegalArgumentException("No se acepta fecha nula");
+        }
+        if(colDias == null){
+            throw new IllegalArgumentException("No se acepta lista nula");
+        }
+        for(Dia dia:colDias){
+            if(dia.getFecha().isEqual(fecha)){
+                return dia;
+            }
+        }
+        return null;
+    }
+
+    public static Semana buscarSemanaPorFechaDelLunes(List<Semana> colSemanas, LocalDate fechaLunes){
+         if(fechaLunes == null){
+            throw new IllegalArgumentException("No se acepta fecha nula");
+        }
+        if(colSemanas == null){
+            throw new IllegalArgumentException("No se acepta lista nula");
+        }
+        for(Semana semana: colSemanas){
+            if(semana.getFechaInicial().isEqual(fechaLunes)){
+                return semana;
+            }
+        }
+        return null;
     }
 }

@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -190,11 +191,13 @@ public class Menu {
                     break;
 
                 case "D":
-                    subMenuVerDias(scanner, colMeses);
+                    List<Dia> colDias = colMeses.obtenerColDias();
+                    subMenuVerDias(scanner, colDias);
                     break;
 
                 case "S":
-                    subMenuVerSemanas(scanner, colMeses);
+                    List<Semana> colSemanas = new ArrayList<>(colMeses.obtenerSemanasUnicas().values());
+                    subMenuVerSemanas(scanner, colSemanas);
                     break;
 
                 case "M":
@@ -323,8 +326,7 @@ public class Menu {
         System.out.println("- ".repeat(30)); 
     }
 
-    public static void subMenuVerDias(Scanner scanner, ColeccionMeses colMeses){
-        List<Dia> colDias = colMeses.obtenerColDias();
+    public static void subMenuVerDias(Scanner scanner, List<Dia> colDias){
             if(colDias.size() == 0){
                 System.out.println("No se encuentra ningun dia registrado");
                 return;
@@ -357,7 +359,7 @@ public class Menu {
                         System.out.println("Error el formato debe ser: AAAA-MM-DD ejemplo 2026-12-08");
                         continue;
                     }
-                    Dia dia = colMeses.buscarDia(fecha);
+                    Dia dia = Buscador.buscarDiaPorFecha(colDias, fecha);
                         if(dia == null){
                             System.out.println("Dia no encontrado verifica la fecha");
                         }else{
@@ -384,13 +386,12 @@ public class Menu {
         System.out.println("- ".repeat(30)); 
     }
 
-    public static void subMenuVerSemanas(Scanner scanner, ColeccionMeses colMeses){
-        Map<LocalDate, Semana> semUnicas = colMeses.obtenerSemanasUnicas();
+    public static void subMenuVerSemanas(Scanner scanner, List<Semana> semUnicas){
         if(semUnicas.size() == 0){
             System.out.println("No se encontraron semanas registradas");
             return;
         }else{
-            for(Semana semana: semUnicas.values()){
+            for(Semana semana: semUnicas){
                 imprimirSemana(semana);
             }
         }
@@ -413,11 +414,11 @@ public class Menu {
                     break;
 
                 case "M", "m":
-                    for(Semana semana: semUnicas.values()){
+                    for(Semana semana: semUnicas){
                         imprimirSemana(semana);
                     }
                     break;
-                    
+
                 default:
                     try{
                         fecha = LocalDate.parse(opcion);
@@ -426,21 +427,26 @@ public class Menu {
                         System.out.println("Error el formato debe ser: AAAA-MM-DD ejemplo 2026-12-08");
                         continue;
                     }
-                    Semana semanaBuscada = semUnicas.get(fechaLunes);
+                    Semana semanaBuscada = Buscador.buscarSemanaPorFechaDelLunes(semUnicas, fechaLunes);
                     if(semanaBuscada == null){
                         System.out.println("No se encontro la semana, verifica la fecha");
                     }else{
-                        ColeccionMeses colMesesDeSemana = new ColeccionMeses();
-                        Dia[] dias = semanaBuscada.getDias();
-                        for(Dia dia:dias){
-                            if(dia != null){
-                                colMesesDeSemana.agregarDia(dia);
-                            }
-                        }
-                        subMenuVerDias(scanner, colMesesDeSemana);
+                        List<Dia> colDias = semanaBuscada.obtenerDiasSemanales();
+                        subMenuVerDias(scanner, colDias);
                     }
                     break;
             }
         }
+    }
+
+    private static void imprimirMes(Mes mes){
+        Locale espaniol = Locale.forLanguageTag("es-MX");
+        String nombreMes = mes.getFechaInicialMes().getMonth().getDisplayName(TextStyle.FULL, espaniol);
+        System.out.println("- ".repeat(30));
+        System.out.println(); 
+        System.out.println(nombreMes.substring(0,1).toUpperCase()+nombreMes.substring(1)+"  "+mes.getFechaInicialMes().getYear());
+        System.out.println();
+        System.out.println("- ".repeat(30)); 
+
     }
 }
