@@ -1,4 +1,4 @@
-package io.github.brunoonatejim.modelo;
+package io.github.brunoonatejim;
 
 import java.nio.file.Path;
 import java.time.DayOfWeek;
@@ -10,12 +10,20 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Scanner;
 
-
+import io.github.brunoonatejim.modelo.Buscador;
 import io.github.brunoonatejim.modelo.Buscador.AscendenteDescendente;
 import io.github.brunoonatejim.modelo.Buscador.CriterioBusqueda;
+import io.github.brunoonatejim.modelo.ColeccionMeses;
+import io.github.brunoonatejim.modelo.Comida;
+import io.github.brunoonatejim.modelo.ConectorArchivoConColeccion;
+import io.github.brunoonatejim.modelo.CriterioSuma;
+import io.github.brunoonatejim.modelo.Dia;
+import io.github.brunoonatejim.modelo.ErrorDeArchivoException;
+import io.github.brunoonatejim.modelo.Mes;
+import io.github.brunoonatejim.modelo.MesInexistenteException;
+import io.github.brunoonatejim.modelo.Semana;
 
 public class Menu {
     

@@ -1,6 +1,5 @@
 package io.github.brunoonatejim;
 
-import io.github.brunoonatejim.modelo.Menu;
 import io.github.brunoonatejim.modelo.CreadorRutaCSV;
 import java.nio.file.Path;
 import io.github.brunoonatejim.modelo.ColeccionMeses;
