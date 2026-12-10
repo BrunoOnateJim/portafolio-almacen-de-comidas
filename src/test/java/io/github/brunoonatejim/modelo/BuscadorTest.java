@@ -6,6 +6,8 @@ import io.github.brunoonatejim.modelo.Buscador.AscendenteDescendente;
 import io.github.brunoonatejim.modelo.Buscador.CriterioBusqueda;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -283,4 +285,86 @@ public class BuscadorTest {
         List<Comida> resultado = List.of(comida4,comida2,comida3,comida1);
         assertEquals(resultado, Buscador.ordenarPorCriterio(colComidas, AscendenteDescendente.DESCENDENTE, CriterioBusqueda.CARBOHIDRATOS));
     }    
+
+    @Test
+    void buscarDiaPorFechaFechaNula() {
+        Dia dia = new Dia(LocalDate.of(2026, 12, 10));
+        assertThrows(IllegalArgumentException.class, () -> Buscador.buscarDiaPorFecha(List.of(dia), null));
+    }
+
+    @Test
+    void buscarDiaPorFechaListaNula() {
+        assertThrows(IllegalArgumentException.class, () -> Buscador.buscarDiaPorFecha(null, LocalDate.of(2026, 12, 10)));
+    }
+
+    @Test
+    void buscarDiaPorFechaListaVacia() {
+        assertNull(Buscador.buscarDiaPorFecha(List.of(), LocalDate.of(2026, 12, 10)));
+    }
+
+    @Test
+    void buscarDiaPorFechaFechaNoEncontradaDevuelveNull() {
+        Dia dia1 = new Dia(LocalDate.of(2026, 12, 7));
+        Dia dia2 = new Dia(LocalDate.of(2026, 12, 8));
+        Dia dia3 = new Dia(LocalDate.of(2026, 12, 9));
+        List<Dia> colDias = List.of(dia1, dia2, dia3);
+
+
+        assertNull(Buscador.buscarDiaPorFecha(colDias, LocalDate.of(2026, 12, 10)));
+    }
+    
+    @Test
+    void buscarDiaPorFechaCuandoExisteDevuelveElDia() {
+        Dia dia1 = new Dia(LocalDate.of(2026, 12, 7));
+        Dia dia2 = new Dia(LocalDate.of(2026, 12, 8));
+        Dia dia3 = new Dia(LocalDate.of(2026, 12, 9));
+        List<Dia> colDias = List.of(dia1, dia2, dia3);
+
+        Dia encontrado = Buscador.buscarDiaPorFecha(colDias, LocalDate.of(2026, 12, 8));
+        assertSame(dia2, encontrado);
+    }
+
+    @Test
+    void buscarSemanaPorFechaDelLunesFechaNula() {
+        Semana semana = new Semana(LocalDate.of(2026, 12, 7));
+        assertThrows(IllegalArgumentException.class, () -> Buscador.buscarSemanaPorFechaDelLunes(List.of(semana), null));
+    }
+
+    @Test
+    void buscarSemanaPorFechaDelLunesListaNula() {
+        assertThrows(IllegalArgumentException.class, () -> Buscador.buscarSemanaPorFechaDelLunes(null, LocalDate.of(2026, 12, 7)));
+    }
+
+    @Test
+    void buscarSemanaPorFechaDelLunesListaVacia() {
+        assertNull(Buscador.buscarSemanaPorFechaDelLunes(List.of(), LocalDate.of(2026, 12, 7)));
+    }
+
+    @Test
+    void buscarSemanaPorFechaDelLunesFechaNoEncontradaDevuelveNull() {
+        Semana semana1 = new Semana(LocalDate.of(2026, 12, 7));
+        Semana semana2 = new Semana(LocalDate.of(2026, 12, 14));
+        List<Semana> colSemanas = List.of(semana1, semana2);
+
+        assertNull(Buscador.buscarSemanaPorFechaDelLunes(colSemanas, LocalDate.of(2026, 12, 21)));
+    }
+
+    @Test
+    void buscarSemanaPorFechaDelLunesCuandoExisteDevuelveLaSemana() {
+        Semana semana1 = new Semana(LocalDate.of(2026, 12, 7));
+        Semana semana2 = new Semana(LocalDate.of(2026, 12, 14));
+        List<Semana> colSemanas = List.of(semana1, semana2);
+
+        Semana encontrada = Buscador.buscarSemanaPorFechaDelLunes(colSemanas, LocalDate.of(2026, 12, 14));
+        assertSame(semana2, encontrada);
+    }
+
+    @Test
+    void buscarSemanaPorFechaDelLunesFechaQueNoEsLunesEnSemanaRegistradaDevuelveNull() {
+        Semana semana = new Semana(LocalDate.of(2026, 12, 7));
+        List<Semana> colSemanas = List.of(semana);
+
+        assertSame(semana, Buscador.buscarSemanaPorFechaDelLunes(colSemanas, LocalDate.of(2026, 12, 7)));
+        assertNull(Buscador.buscarSemanaPorFechaDelLunes(colSemanas, LocalDate.of(2026, 12, 9)));
+    }
 }
